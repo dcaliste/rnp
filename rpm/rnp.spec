@@ -1,11 +1,13 @@
 Name:       rnp
 Summary:    OpenPGP (RFC4880) tools
 Version:    0.18.1
-Release:    1
+Release:    2
 License:    BSD-2-Clause AND Apache-2.0 AND MIT
 URL:        https://github.com/rnpgp/rnp
 Source0:    %{name}-%{version}.tar.bz2
 
+Requires(post): /sbin/ldconfig
+Requires(postun): /sbin/ldconfig
 BuildRequires:  cmake
 BuildRequires:  git
 BuildRequires:  pkgconfig
@@ -20,7 +22,6 @@ RNP is a set of OpenPGP (RFC4880) tools.
 
 %package -n librnp
 Summary:    Library for all OpenPGP functions
-Requires:   %{name} = %{version}-%{release}
 
 %description -n librnp
 librnp is the library used by RNP for all OpenPGP functions,
@@ -28,7 +29,7 @@ useful for developers to build against, different from GPGME.
 
 %package -n librnp-devel
 Summary:    Header files and development libraries for librnp
-Requires:   %{name} = %{version}-%{release}
+Requires:   librnp = %{version}-%{release}
 
 %description -n librnp-devel
 This package contains the files necessary to develop
@@ -57,6 +58,10 @@ cmake -DCMAKE_INSTALL_PREFIX=/usr \
 %install
 cd build
 make install DESTDIR=%{buildroot}
+
+%post -n librnp -p /sbin/ldconfig
+
+%postun -n librnp -p /sbin/ldconfig
 
 %files
 %{_bindir}/rnp
